@@ -139,7 +139,7 @@ Example of situations:
 - time between events
 - lifetime of objects
 
-Memoryless property:
+Must satisfy the Memoryless property:
 
 
 It $X~"Exp"(theta)$, then for $a, b >=0$
@@ -149,10 +149,78 @@ $ P(X<a+b | X>a) = P(X<b) \
  $
 
 #defn[*Normal Distribution* \
+Most natural phenomenon follows $X ~ (mu, sigma^2)$:
+1. height, weight
+2. standard tests
+3. measurement errors
+
+PDF:
+$ f(x) = 1/(sqrt(2 pi) sigma)e^(-1/2((x-mu)/sigma)^2), forall x in RR $
+- Symmetric around $mu$
+- Bell-shape curve
+- Maximum at $(x, y) = (mu, 1/(sqrt(2 pi)sigma))$
+
+
+
+Expectations:
+$ E[X] = mu $  
+
+Variance
+$ "Var"(X) = sigma^2 $
 
 ]
+In normal distribution 68% of data are in range $[mu-sigma, mu+sigma]$, 95% in range $[mu-2 sigma, mu+2 sigma]$, 99.73% data in $[mu-3 sigma, mu+3sigma]$
+
+*Standard Normal Distribution*
+
+In some special case $mu = 0, sigma^2 = 1$:
+
+We have $Z ~ N(0, 1)$ as the standard normal random variable
+
+PDF: $ f(z) = 1/(sqrt(2 pi)) e^(-z^2/2), forall z in RR $
+
+MGF: $ M_Z (t) = integral_(-oo)^oo e^(t z) 1/sqrt(2pi)e^(-z^2/2) dif z  = e^(t^2/2) forall, t in RR $
+
+Percentile: $ x_p = sigma z_p + mu $
+
+CDF are hard to obtain, we thus use tables to look for our desired value.
+
+We can find percentiles using the table as well. Look for $p$ in the body of the table and read off the row and the column. Or use the reverse normal table
+
+*Important Transformation*
+
+Let $Z = (X-mu)/sigma$ where $X~N(mu, sigma^2) ==> Z ~N(0, 1)$
+
+$f_Z (z) = f_X (sigma z + mu) |sigma|$
+
+*Linear Combination*
+
+If $X_i ! N_i(mu_i, sigma_i^2)$ is independent, $Y = sum_i^n c_i X_i = z~ N(Sigma c_i mu_i, Sigma  c_i^2 sigma_i^2)$
+
+
 
 #thm[*Central Limit Theorem* \
 
+Let $X_1, X_2, ..., X_n$ be independent random variables that all have the same probability distribution, with common $mu<oo$ and common $sigma^2<oo$. Let the sum of these distrbutions be $S_n = sum_i^n X_i$ and the average $overline(X)_i = S_n / n$, then the CDF $ frac(S_n - n mu, sigma sqrt(n)) -> N(0, 1), S_n -> N(n mu, n sigma^2) $
+$ lim_(n->oo) P(frac(overline(X)_n-mu, sigma/sqrt(n)) <= z) = lim_(n->oo)P(frac(S_n- n mu, sigma sqrt(n))<=z) = Phi(z) $
+
+For large $n, overline(X)_n~N(mu, sigma^2/n) $
+
+The accuracy of the approximation dependes on
+
+- $n$, the larger the better
+- the shape of $X_i$ distributions(the more symmetric, smaller tails, continuous the better)
 ]
+
+Example:
+
+Let the heights of animals be independent with $mu = 24 "cm", sigma = 1.5"cm"$
+
+What is the probability that the average height of 10 animals is less than 23cm
+
+$P(overline(X) < 23), overline(X) ~ N(24, 1.5^2/10)$ by Central
+
+$P(frac(overline(X)-24, 1.5/sqrt(10)) < -1/1.5/sqrt(10)) = P(z< -2.11) = P(z>2.11) = 1-F(2.11) approx 1-0.983 = 0.017$
+
+
 

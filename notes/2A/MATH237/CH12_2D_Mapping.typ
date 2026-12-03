@@ -96,6 +96,20 @@ If $F(x, y)$ has continuous partial derivatives and $pdv((u, v), (x, y))!=0$ the
 $ pdv((x, y), (u, v)) = 1/pdv((u, v), (x, y)) $
 
 $ "DF"^(-1)(vec(u)) "DF"(vec(x)) = I $
-
 ]
+
+Example:
+
+Find the area of the ellipse defined by $x^2+4x y+5y^2=4$
+
+$A = integral.double_D dif A$ is hard to evaluate. We can try to map this distorted ellipse to unit circle.
+
+$x^2 +4x y+5y^2 = 4 ==> (x+2y)^2 + y^2=2^2 ==> (x/2 +y)^2 + (y/2)^2 = 1$
+
+Let $u = x/2 +y, v = y/2$
+
+$"DF"^(-1) = mat(1/2, 1; 0, 1/2) = 1/4!=0$, $"DF" = 1/(1/4) = 4$
+
+$A = integral.double_D_(u v) |4| dif u dif v =  4pi $
+
 

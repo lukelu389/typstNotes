@@ -3,7 +3,7 @@
 #show: conf
 
 
-#let Title = "CH 8 - Monetary Policy"
+#let Title = "CH 9 - Fiscal Policy"
 #set-title(Title)
 #meta(title: Title, author: "Luke Lu")
 

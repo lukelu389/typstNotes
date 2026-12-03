@@ -1243,7 +1243,7 @@ void f(){
 
 The copy constructor and copy assignment operator are disabled since that would lead to double free.
 
-*Pointers and Ownership*
+*Smart Pointers and Ownership*
 
 - A `unique_ptr` object owns the pointer it wraps
 - We can still use "raw pointers" to the heap object always remember that we do not use that object.
@@ -1284,17 +1284,260 @@ Exception Safety levels
 
 3. No-throw Guarantee: the function may have an exception but finishes the task
 
-
 ```cc
 class A{__};
 class B{__};
 class C{
   A a;
   B b;
-  void foo(){
+  void f(){
     a.method1();//strong guarantees
-    b.method2();//strong guaratnees
+    b.method2();//strong guarantees
   }
 };
 ```
-Does `foo` has a strong guarantee? No.
+Does `f` has a strong guarantee? No.
+
+If `method1` throws an exception, `method2` is not called. The program is in a valid but unspecified state. Thus `f` only has basic guarantee.
+
+Assume `method1` and `method2` have local side-effects, in other words `method1` changes `a` and `method2` changes `b`, then `f` has a strong guarantee. 
+
+To achieve this, we can create copies of `a` and `b`, if no exceptions, we update, if not we leave as it is to get the strong guarantee.
+
+In addition to this, we can use pointers to guarantee strong guarantee, but we need to be careful about memory leak. We can use `unique_ptr` to avoid memory leak.
+
+\
+```cc
+void f(){
+  //error 
+  A atemp{a};
+  B btemp{b};
+  atemp.method();
+  btemp.method2();
+  a=atemp;
+  b=btemp;//still could throw exception
+}
+//fix
+struct CImpl{A a; B b;};
+class C{
+  unique_ptr<CImpl> pImpl;
+  void f(){
+    unique_ptr<CImpl> ptemp {new CImpl{*pImpl}};
+    ptemp->a.method1();
+    ptemp->b.method2();
+    std::swap(pImpl, ptemp);
+  }
+};
+```
+
+== Vectors Class(Revisted)
+
+- uses an internal heap array
+- uses RAII which means we do not need to implement destructor.
+
+```cc
+void f(){
+  vector<MyClass> v;
+  ...
+}
+//For stack-allocated variable v, when v goes out of scope, destructor calls, if it has exception, destructor also called.
+//MyClass object values will also be destroyed, destructor runs
+
+void g(){
+  vector<MyClass *> v;
+  ...
+  for(auto x:v) delete x; //need to free for heap allocated pointers.
+}
+//V destructor will run for heap array. The object that individual elements point to are not destroyed, memory leak.
+//If vector does have pointers to heap memory that it is meant to own, the programmers must free that memory.
+
+void h(){
+  vector<unique_ptr<MyClass>> v;
+  ...
+}
+// Destructor of v will run, and unique_ptr destructor will run for each element
+```
+
+```cc
+vector<T>::emplace_back(___); //provides a strong guarantee.
+```
+Simple case: internal array has enough space, copy the new value into the array.
+
+Complex case: internal is full, allocate a new array, copy all elements(inefficient, copying values about to be destroyed), delete old, insert new value. 
+
+Instead: 
+Complex case: internal is full, allocate a new array, move all elements, delete old, insert new value. We could loss strong guarantee if one of the move throws an exception. 
+
+The actual `emplace_back` uses move operations if they are no throw, otherwise, they use copy operations.
+
+```cc
+MyClass(MyClass &&other) noexcept{___} //noexcept, move constructor will never throw an exception.
+```
+
+== Casting
+
+#defn[*Casting* \
+
+Casting is the process of converting a value from one type to another type.
+It relies on the low-level decision of the compiler.
+
+`unique_ptr` cannot use casting
+
+In C++, there are 4 types of casting:
+
+1. `static_cast`: sensible casts where behaviour is well-defined, but the compiler cannot check it. 
+
+2. `reinterpret_cast`: can convert to anytype, the most dangerous one, it allows usage of low-level compiler details of how objects are organized in memory.
+
+3. `const_cast`: remove the `const` qualifier, most usages is API has `const` and we do not want `const` for a specific usage
+
+4. `dynamic_cast`: class must have at least one virtual method, we can cast shared to shared pointers as well as on references
+]
+
+Example:
+
+```cc 
+// static_cast
+void f(int x);
+void f(double x);
+double g = ___;
+f(g); //f(double)
+f(static_cast<int>(g)); //f(int)
+
+Book *bp = new Text;
+Text *tp = static_cast<Text *>(bp);
+tp->getTopic(); //downcast, it requires that we know that bp points to a Text
+//Unchecked Cast 
+//Compiler will check for IS A relationship
+
+// reinterpret_cast, refer to /casting/reinterpret.cc, it bypasses the `private`
+Student *ps = ____;
+Turtle *t = reinterpret_cast<Turtle *>(ps); //undefined behaviour,
+t->draw();
+
+// const_cast
+void g(int *p){}
+const int *q = ___;
+g(p); //wont compile
+g(const_cast<int *>(q)); //const_cast for this case only, and it does not modify
+// Assumed g does not modify *p, it has undefined behaviour if this is not true
+
+// dynamic_cast
+vector<Book *>b;
+Book *p b[i];
+//since `p` can point to Any type of `Book`, all previous casts are invalid
+Comic *pc = dynamic_cast<Comic *>(p);
+//if `p` points to a Comic, then `pc` becomes a valid pointer to Comic
+//if `p` does not point to a Comic, it is set to nullptr;
+if(pc) cout<< pc->getHero();
+else cout<<"Not a comic";
+
+//dynamic_cast on references
+Book &br = ___;
+Comic &c = dynamic_cast<Comic &>(br);
+// If br is a refence to a comic, cr becomes a reference, if not throw bad_cast exception
+
+//shared pointer casting
+static_pointer_cast
+reinterpret_pointer_cast
+const_pointer_cast
+dynamic_pointer_cast
+
+```
+
+Partial and Mixed Assignment problem
+```cc
+Text *t1=__;
+Text *t2=__;
+Book *p1 = t1;
+Book *p2 = t2;
+*p1 = *p2;//copy assignment through base class pointers
+//default Book::operator= runs, partial assignment
+
+//Completed solution: make base class abstract and disallow assignment through base class pointers
+
+class Book {
+  public:
+    virtual Book &operator=(const Book &others){__;}
+};
+
+class Text:public Book{
+  Text &operator=(const Book &other) override{
+    const Text &tother = dynamic_cast<const Text &>(other); //throws bad_cast if not Text
+    *this = tother;//Text::operator=(const Text &)
+    return *this;
+  }
+};
+```
+== Runtime Type Information (RTTI)
+
+```cc
+void what(shared_ptr<Book> b){
+  if(dynamic_pointer_cast<Comic>(b)) cout<<"Comic";
+  else if(dynamic_pointer_cast<Text>(b)) cout<<"Text";
+  else cout<<"Regular Book";
+}
+```
+This compile, but tight coupling with class hierachy
+- adding a subclass requires *invasive change* as it should not change the existing code
+- also extremely error-prone
+
+To fix, write a virtual method that classes override.
+
+```cc
+void what(Book *p){
+  if(p) p->identify();
+}
+```
+Adding new subclass do not need modification to existing code
+
+Inheritance and polymorphism works when we have:
+
+- unlimited and unknown number of specializations(subclass) of some base abstraction(base class)
+
+- share a common interface
+
+```cc
+class Turtle: public Enemy{
+  void stealShell();
+
+};
+class Bullet: public Enemy{
+  void deflect();
+};
+Enemy *e=___;
+if(auto t = dynamic_cast<Turtle *>(e)) t->stealShell();
+else if(auto b = dynamic_cast<Bullet *>(e)) b-> deflect();
+else ___;
+```
+
+In scenario where we have
+- small and know specializations
+- no common interface
+then maybe inheritance is not useful, instead use C++ variants.
+
+```cc
+import <variant>;
+using Enemy = variant<Turtle, Bullet>; // Enemy can be a Turtle or a Bullet 
+Enemy e{Turtle{}};
+if (std::holds-alternative<Turtle>(e)) cout<<"Turtle";// T/F, do you have turtle?
+
+//Not as good
+try{Turtle &t = get<Turtle>(e); //returns a reference to the object in the Enemy box
+}catch(bad-variant_access &){___;}
+
+//Suggested
+if(auto t=get_if<Turtle>(&e)) t->stealShell();
+else if(auto b = get_if<Bullet>(&e)) b->deflect();
+else ___;
+```
+
+== Template functions
+```cc
+T min(T x, T y){
+  return x < y ? x : y;
+}
+int a = min(3, 4);
+char b = min('a', 'A');
+//compiler can infer the type, the requirment is that the operator< should be overloaded
+```
