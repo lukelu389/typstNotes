@@ -218,9 +218,32 @@ Let the heights of animals be independent with $mu = 24 "cm", sigma = 1.5"cm"$
 
 What is the probability that the average height of 10 animals is less than 23cm
 
-$P(overline(X) < 23), overline(X) ~ N(24, 1.5^2/10)$ by Central
+$P(overline(X) < 23), overline(X) ~ N(24, 1.5^2/10)$ by CLT
 
 $P(frac(overline(X)-24, 1.5/sqrt(10)) < -1/1.5/sqrt(10)) = P(z< -2.11) = P(z>2.11) = 1-F(2.11) approx 1-0.983 = 0.017$
+
+*CLT* can be used on discrete random variables if the distributions are independent.
+
+If the upper bound is sufficiently large, these distributions can be expressed as normal distribution
+
+We can express 
+- $"Bin"(n, p) = sum_1^n "Bin"(1, p) ~ N(n p, n p (1-p))$
+
+- $"NB"(k, p) = sum_1^k "Geo"(p) ~ N(k/p (1-p), k/p^2 (1-p))$
+
+- $"Poi"(mu) = sum_i^mu "Poi"(1) ~ N(mu, mu) $
+
+Example:
+
+Let $X$ be number with odd UWID, theoretically, $X ~ "Bin"(93, 0.5)$, be observed $X = 53$.
+
+$P(X>=53) = P(Z>= (53-46.5)/sqrt(23.25)) = 1- 0.912 = 0.088 $, by CLT, $X~N(46.5, 23.25)$
+
+Now we suppose $p$ is unknown, we want find $n$ people independently s.t. we have high confidence on observed proportion is close to the true $p$.
+
+$X/n$ is the observed proportion, $P(|X/n - p| < 0.03) = 0.95$
+
+$P(|X-p n|<0.03 n) = P(|Z| < (0.03n)/(sqrt(p(1-p)n))) = P(|Z|> 0.03 sqrt(n)/sqrt(p(1-p))) >=0.95 = 1-2P(...) ==> 0.03 sqrt(n)/sqrt(p(1-p)) = 1.96, p=1/2("for worst case") ==> n = 1067 $
 
 
 

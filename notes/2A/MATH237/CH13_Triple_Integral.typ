@@ -90,12 +90,47 @@ $ integral.triple_D_(x y z) f(x, y, z) dif V = integral.triple_D_(u v w) f(g(u, 
 *Note*: If $F(x, y, z)$ is continous, and $pdv((x, y, z), (u, v, w)) !=0 ==>pdv((x, y, z), (u, v, w)) = 1/(dv((u, v, w), (x, y, z)))$
 ]
 
+
 Example:
 
-1. $integral.triple_D (x+z/3) dif V$ where $D$ is the region bounded by the planes $cases(z=0, z=3, y=2x, y=2x-2, y=0, y=4)$
+$integral.triple_D (x+z/3) dif V$ where $D$ is the region bounded by the planes $cases(z=0, z=3, y=2x, y=2x-2, y=0, y=4)$
 
   $D_(x y) ==> cases(y=2x, y=2x-2, y=0, y=4)$ #image("../../../pictures/yr2/cal3ch13_1.png", width:4cm)
 
   We want to map this parallelogram to a rectangle, $0<=u<=1, 0<=v<=1, 0<=w<=1$,
 
   $u = y/4, v = z/3, w = x-y/2$
+
+  $pdv((u, v, w), (x, y, z)) = "det"mat(0, 1/4, 0; 0, 0, 1/3; 1, -1/2, 0) = 1/12$
+
+  $integral.triple_D x+z/3 dif V = |12|integral_0^1 integral_0^1 integral_0^1 w+2u +v dif u dif v dif w = 12integral_0^1 integral_0^1 1+w+v dif v dif w = 12 integral_0^1 3/2+w dif w = 12 dot 2 = 24 $
+
+#defn[*Spherical Coordinates*
+
+Consider a point $p$ in $RR^3$.
+
+Let $0<= theta<=2pi$ be the polar angle for $p'$(projection of $p$ on $x y$-plane).
+
+Let $0<=phi<=pi$ be the azimuthal angle of $p$ (on $y z$-plane)
+
+Then $cases(x = rho sin phi cos theta, y = rho sin phi sin theta, z = rho cos phi) <==> cases(rho = sqrt(x^2+y^2+z^2), cos phi = z/rho, tan theta = y/x)$ and the Jacobian $pdv((x, y, z), (rho, theta, phi)) = rho^2 sin phi$
+
+We obtain:
+$ integral.triple_D_(x y z) f(x, y, z) dif V = integral.triple_D_(rho theta phi) f(rho sin phi cos theta, rho sin phi sin theta, rho cos phi) (rho^2 sin phi) dif rho dif phi dif theta $
+]
+
+Example:
+
+Set up an equation for the volume of the sphere $x^2+y^2+z^2 <= R^2$
+
+  $integral.triple_D dif V = integral.double_D_(x y)integral_(-sqrt(R^2-x^2-y^2))^(sqrt(R^2-x^2-y^2)) dif z dif A = integral_(-R)^R integral_(-sqrt(R^2-x^2))^(sqrt(R^2-x^2))integral_(-sqrt(R^2-x^2-y^2))^(sqrt(R^2-x^2-y^2)) dif z dif y dif x$
+
+  $integral.triple_D_(x y z) dif V = integral_0^(2pi) integral_0^pi integral_0^R rho^2 sin phi dif rho dif phi dif theta $
+
+#defn[*Cylindrical Coordinates* \ 
+We can extend polar coordinates to $RR^3$ by adding $z$.
+
+$cases(x = r cos theta, y =r sin theta, z = z) <==> cases(r = sqrt(x^2+y^2), tan theta = y/x)$ and the Jacobian $pdv((x, y, z), (r, theta, z)) = r$
+
+And the integral resambles the Spherical Coordinates
+]
