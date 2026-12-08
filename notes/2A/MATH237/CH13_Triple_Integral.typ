@@ -134,3 +134,47 @@ $cases(x = r cos theta, y =r sin theta, z = z) <==> cases(r = sqrt(x^2+y^2), tan
 
 And the integral resambles the Spherical Coordinates
 ]
+
+Examples:
+
+1. Find the volume of the cylinder with base $x^2+y^2=2$ and $z = 3$
+
+  Let $cases(r = sqrt(x^2+y^2), x = r cos theta, y = r sin theta) "for "0<=theta<=2pi, 0<=r<=2, 0
+  <=z<=3$
+
+  $V = integral_0^(2pi) integral_0^2 integral_0^3 r dif z dif r dif theta = 12pi$
+
+2. Find volume bounded by $cases(z=0, x^2+y^2=1, x+y+z=3)$
+
+  (Note that in 3D, $x^2+y^2=1$ is a cylinder)
+
+  Let $cases(r = sqrt(x^2+y^2), tan theta = y/x)$ for $0<=theta <=2pi, 0<=r<=1, 0<=z<=3-r cos theta-r sin theta$
+
+  $V = integral.triple_D dif V  = integral_0^(2pi) integral_0^1 integral_0^(3-r cos theta- r sin theta) r dif z dif r dif theta = 3pi$
+
+3. Evaluate $integral.triple_D 3z dif V, D$ is the region above the $x y$-plane bound by $cases(x^2+y^2+z^2=1, z = sqrt(x^2+y^2))$
+
+  Spherical Coordinates
+
+  $cases(x^2+y^2+z^2=1, z = sqrt(x^2+y^2)) ==> cases(rho = 1, tan phi = 1, phi = pi/4)$
+
+  $V = integral.triple_D 3z dif V = integral_0^(2pi) integral_0^(pi/4) integral_0^1 3 rho cos phi rho^2 sin phi dif r dif phi dif theta = 3/8 pi$
+
+  Cylindrical Coordinates
+
+  $2r^2=1 ==> r=1/sqrt(2)$
+
+  $cases(r = sqrt(x^2+y^2), theta = tan y/x)$ for $0<=theta<=2pi, 0<=r<=1/sqrt(2), r<=z<=sqrt(1-r^2)$
+
+
+
+  $V = integral.triple_D 3z dif V = integral_0^(2pi) integral_0^(1/sqrt(2)) integral_r^sqrt(1-r^2) 3 z r dif z dif r dif theta = 3/8 pi$
+
+4. Volume bounded by $cases(x^2+y^2+z^2=50, x^2+y^2=25)$
+
+  Notice that the volume can be obtained by the difference of the volume
+
+  $V_c = integral_0^(2pi) integral_0^5 integral_(-sqrt(50-r^2))^sqrt(50-r^2) r dif z dif r dif theta $
+
+  $4/3 pi (sqrt(50))^3 - V_c = 4/3 pi dot 25^(3/2)$
+  
