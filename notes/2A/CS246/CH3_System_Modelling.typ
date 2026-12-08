@@ -1539,5 +1539,186 @@ T min(T x, T y){
 }
 int a = min(3, 4);
 char b = min('a', 'A');
-//compiler can infer the type, the requirment is that the operator< should be overloaded
 ```
+Compiler can infer the type, the requirment is that the operator< should be overloaded
+\
+\
+\
+\
+```cc 
+template <typename Iter, typename Func>;
+void foreach(Iter start, Iter finish, Func f){
+  while(start != finish){
+    f(*start);
+    ++start;
+  }
+}
+//Func should take in Iter::operator* 
+
+void f(int n){cout <<n;}
+int a[]={1, 2, 3, 4};
+foreach(a, a+4, f);
+```
+
+== Algorithm Modules
+
+```cc 
+import <algorithm>;
+```
+1. for-each: `template<typename Iter, typename Func>`
+2. 
+  - find: `template<typename Iter, typename T>; `
+  - `Iter find(Iter start, Iter finish, const T &val)`
+  - return iterator for the first occurence of `val` between `[start, finish)` if found, otherwise return `finish`
+3. find-if, find-if-not: takes a predicate and return the iter to the first value that satisfies/satisfies the predicate
+4. count, countof: returns the count of occurrences
+5. 
+  - copy: `template<typename InIter, typename OutIter>`
+  - ```cc OutIter copy(InIter start, InIter finish, OutIter result){
+      while(start != finish){
+        *result = *start; //copy assignment, does not allocate space
+        ++start;
+        ++result;
+      }
+    }```
+  - copies values in the [`start, finish`) to a container starting at `result`
+  - note that the destination must have space already allocated
+6. 
+  - transform: `template<typename InIter, typename OutIter, Func f>;`
+  - ```cc OutIter transform(InIter start, OutIter finish, OutIter result, Func f){
+    while(start != finish){
+      *result = f(*start);
+      ++start;
+      ++result;
+    }
+  }```
+  - `f` parameter type must `InIter::operator*` and return value must be `OutIter::operator*`
+  - `f` is a callable.
+  
+Examples:
+```cc 
+vector<int> v{1, 2, 3, 4, 5, 6, 7};
+vector<int> w(v.size()); //zeros in the vector of 7 elements
+copy(v.begin(), v.end(), w.begin());
+bool isEven(int n){return n%2 == 0;}
+//current end of w, the first occurence of zero
+auto it = copy_if(v.begin(, v.end(), w.begin(), isEven));
+w.resize(it - w.begin());
+
+int add1(int n){return ++n;}
+vector<int> v(5, 0); //5 elements that are all 0
+vector<int> w(v.size());
+transform(v.begin(), v.end(), w.begin(), add1);
+```
+
+== Callable
+
+*Callables* are 
+- regular functions
+- function objects(functors): 
+  - objects of classes that overloads `operator()`
+  - benefits: function objects can maintain state
+- lambda expressions: `[outside identifiers] (type T)(return ___;)`
+  
+```cc 
+class Plus1{
+  public:
+    int operator()(int n){return ++n;}
+};
+Plus1 p;
+p(4); //return 5
+
+class IncreasingPlus{
+  int m = 0;
+  public:
+    void reset(){m=0;}
+    int operator()(int n){return ++(m++);}
+};
+
+vector<int> v(5, 0);
+vector<int> w(v.size());
+transform(v.begin(), v.end(), w.begin(), IncreasingPlus); //w becomes [0, 1, 2, 3, 4]
+
+vector<int> v{1, 2, 3, 4, 5, 6, 7};
+vector<int> w(v.size());
+//lambda expression
+auto it = copy_if(v.begin(), v.end(), w.begin(), [](int n)(return n%2==0;));
+const int num 2;//num get captured, taken in the scope of lambda expression
+auto it = copy_if(v.begin(), v.end(), w.begin(), [num](int n)(return n%num==0;));
+
+```
+
+== Inserters
+`import <iterator>;` contains
+
+1. `ostream_iterator`/`istream_iterator`
+2. `inserters`(`back_inserter`), allows to insert new elements at the back of container
+  - copy-assigment for `back_inserter` calls `push_back` for the container, which allocates memory.
+  - any STL containers that supports `push_back`, also supports `back_inserters`
+
+Examples:
+```cc 
+// ostream_iterator
+vector<int> v{1, 2, 3, 4};
+ostream_iterator out{cout, ", "};
+copy(v.begin(), v.end(), out); //outputs: 1, 2, 3, 4
+//the copy-assignment operator of ostream calls operator<<
+//operator++ for ostream_iterator does nothing
+
+// back_inserters
+vector<int> v{1, 2, 3, 4, 5};
+vecotr<int> w;
+copy_if(v.begin(), v.end(), back_inserter(w), [](int n)(return n %2 ==0;));
+```
+
+
+
+== Multi Inheritance
+
+```cc 
+class A {
+  public:
+    int a;
+    virtual void f()=0; 
+};
+class B{
+  public:
+    int a;
+    virtual void bar(){___;}
+};
+
+class C : public A, public B{
+  public:
+    void f() override{___;}
+    void bar() override{___;}
+};
+
+C c{};
+//c inherits all of the methods and variable
+cout << c.A::a <<c.B::a;
+c.f();
+c.bar();
+```
+
+EXAM Questions
+
+Design Patter (LA)
+
+Big 5(LA) with Inheritance
+
+Write Template function
+
+Smart Pointer usages
+
+RAII
+
+Exceptions: tracing/find exception, strong/weak guarantee, improve level of guarantees, make code exception safe...
+
+
+
+
+
+*NOT IN EXAM*
+
+How virtual methods work, V table, Vptr, virtual inheritance, Range abstractions
+
